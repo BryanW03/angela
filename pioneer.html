@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pioneer Inmobiliario II · Memoria Anual 2025</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:Georgia,'Times New Roman',serif;background:#F4F7FB;color:#0A1628}
+    .header{background:linear-gradient(135deg,#0A1628 0%,#003366 60%,#1A4A8A 100%);padding:32px 40px;color:white;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px}
+    .header h1{font-size:24px;font-weight:700;margin:6px 0 2px}
+    .header .sub{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#D6E4F4}
+    .header .meta{font-size:13px;color:#D6E4F4}
+    .header .rent{font-size:32px;font-weight:800;color:#C4943A;text-align:right}
+    .nav{background:white;border-bottom:1px solid #D6E4F4;padding:12px 40px;display:flex;gap:6px;flex-wrap:wrap;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+    .nav button{padding:9px 18px;border-radius:8px;border:none;cursor:pointer;font-size:12px;font-weight:600;letter-spacing:0.5px;transition:all 0.2s;background:transparent;color:#8A9BB5;font-family:inherit}
+    .nav button.active{background:#003366;color:white}
+    .nav button:hover:not(.active){background:#F4F7FB;color:#003366}
+    .content{padding:32px 40px;max-width:1200px;margin:0 auto}
+    .grid{display:grid;gap:20px}
+    .grid-2{grid-template-columns:1fr 1fr}
+    .grid-3{grid-template-columns:1fr 1fr 1fr}
+    .grid-auto{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+    .card{background:white;border-radius:16px;padding:28px;box-shadow:0 2px 20px rgba(10,22,40,0.07);border:1px solid #D6E4F4}
+    .card h3{font-size:13px;font-weight:700;color:#003366;text-transform:uppercase;letter-spacing:1.2px;margin-bottom:4px}
+    .card .card-sub{font-size:12px;color:#8A9BB5;margin-bottom:16px}
+    .kpi{border-radius:10px;padding:14px 18px;display:flex;flex-direction:column;gap:4px;border-left:3px solid}
+    .kpi .kpi-label{font-size:11px;color:#8A9BB5;text-transform:uppercase;letter-spacing:1px}
+    .kpi .kpi-value{font-size:22px;font-weight:800;color:#0A1628;line-height:1}
+    .kpi .kpi-sub{font-size:11px;color:#8A9BB5}
+    .tab-content{display:none}
+    .tab-content.active{display:block}
+    .year-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:16px}
+    .year-card{text-align:center;padding:10px 8px;background:#F4F7FB;border-radius:10px;border:1px solid #D6E4F4}
+    .year-card.current{border:2px solid #003366}
+    .year-card .yc-year{font-size:11px;color:#8A9BB5;display:block}
+    .year-card .yc-val{font-size:15px;font-weight:700;color:#0A1628;display:block;margin:4px 0 2px}
+    .year-card .yc-pct{font-size:11px;font-weight:600;display:block}
+    .rent-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    .rent-card{padding:14px 16px;background:#F4F7FB;border-radius:12px;border-left:4px solid}
+    .rent-card .rc-year{font-size:11px;color:#8A9BB5;display:block}
+    .rent-card .rc-val{font-size:20px;font-weight:800;color:#0A1628;display:block;margin:4px 0 2px}
+    .rent-card .rc-note{font-size:11px;display:block}
+    .info-box{background:rgba(13,158,138,0.08);border:1px solid rgba(13,158,138,0.25);border-radius:10px;padding:12px 16px;margin-top:16px;font-size:12px;line-height:1.6;color:#0A1628}
+    .progress-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+    .progress-bar{flex:1;background:#F4F7FB;border-radius:6px;height:8px;overflow:hidden}
+    .progress-fill{height:100%;border-radius:6px}
+    .asset-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:20px}
+    .asset-card{padding:14px 16px;background:white;border-radius:12px;border:1px solid #D6E4F4;border-top:3px solid}
+    .asset-card .ac-name{font-size:11px;color:#8A9BB5;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px}
+    .asset-card .ac-val{font-size:17px;font-weight:700;color:#0A1628}
+    .asset-card .ac-bar{margin-top:8px;background:#F4F7FB;border-radius:4px;height:6px;overflow:hidden}
+    .asset-card .ac-bar-fill{height:100%;border-radius:4px}
+    .asset-card .ac-pct{font-size:11px;color:#8A9BB5;margin-top:4px}
+    .gauges{display:flex;justify-content:space-around;flex-wrap:wrap;gap:24px;padding:8px 0}
+    .gauge{display:flex;flex-direction:column;align-items:center;gap:6px}
+    .gauge-label{font-size:11px;color:#8A9BB5;text-align:center}
+    footer{background:#0A1628;color:#8A9BB5;padding:20px 40px;display:flex;justify-content:space-between;align-items:center;font-size:11px;flex-wrap:wrap;gap:8px;margin-top:32px}
+    footer strong{color:#C4943A}
+    @media(max-width:768px){
+      .grid-2,.grid-3{grid-template-columns:1fr}
+      .year-cards{grid-template-columns:repeat(3,1fr)}
+      .rent-cards{grid-template-columns:1fr}
+      .header{padding:20px}
+      .content{padding:16px}
+      .nav{padding:8px 16px}
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <p class="sub">SIVFIC-044 · Pioneer SAF</p>
+    <h1>Fondo de Inversión Cerrado Pioneer Inmobiliario II</h1>
+    <p class="meta">Memoria Anual 2025 · Análisis de Desempeño</p>
+  </div>
+  <div>
+    <p class="rent">10.09%</p>
+    <p style="font-size:11px;color:#D6E4F4;text-align:right">Rentabilidad anualizada 2025</p>
+  </div>
+</div>
+
+<div class="nav">
+  <button class="active" data-tab="resumen">Resumen KPIs</button>
+  <button data-tab="patrimonio">Patrimonio</button>
+  <button data-tab="rentab">Rentabilidad</button>
+  <button data-tab="cuota">Valor Cuota</button>
+  <button data-tab="cartera">Composición</button>
+  <button data-tab="activos">Activos</button>
+  <button data-tab="resultados">Resultados</button>
+</div>
+
+<div class="content">
+
+  <!-- RESUMEN -->
+  <div id="tab-resumen" class="tab-content active">
+    <div class="grid">
+      <div class="grid grid-auto" style="gap:16px">
+        <div class="kpi" style="background:rgba(13,158,138,0.08);border-color:#0D9E8A">
+          <span class="kpi-label">Rentabilidad anualizada</span>
+          <span class="kpi-value">10.09%</span>
+          <span class="kpi-sub">vs. benchmark 10.00%</span>
+        </div>
+        <div class="kpi" style="background:rgba(0,51,102,0.08);border-color:#003366">
+          <span class="kpi-label">Utilidad neta</span>
+          <span class="kpi-value">RD$472MM</span>
+          <span class="kpi-sub">-13.4% vs. 2024</span>
+        </div>
+        <div class="kpi" style="background:rgba(26,74,138,0.08);border-color:#1A4A8A">
+          <span class="kpi-label">Activos totales</span>
+          <span class="kpi-value">RD$5,059MM</span>
+          <span class="kpi-sub">al 31-dic-2025</span>
+        </div>
+        <div class="kpi" style="background:rgba(13,158,138,0.08);border-color:#0D9E8A">
+          <span class="kpi-label">Patrimonio neto</span>
+          <span class="kpi-value">RD$4,978MM</span>
+          <span class="kpi-sub">+6.46% vs. 2024</span>
+        </div>
+        <div class="kpi" style="background:rgba(196,148,58,0.08);border-color:#C4943A">
+          <span class="kpi-label">Valor cuota</span>
+          <span class="kpi-value">RD$1,585</span>
+          <span class="kpi-sub">+6.44% en el año</span>
+        </div>
+        <div class="kpi" style="background:rgba(46,123,196,0.08);border-color:#2E7BC4">
+          <span class="kpi-label">Apalancamiento</span>
+          <span class="kpi-value">0.016x</span>
+          <span class="kpi-sub">Sin deuda financiera</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Indicadores de Rendimiento</h3>
+        <p class="card-sub">Comparativa de métricas clave al cierre 2025</p>
+        <div class="gauges" id="gauges-container"></div>
+      </div>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>Evolución Patrimonial</h3>
+          <p class="card-sub">2021–2025 en millones RD$</p>
+          <div style="position:relative;height:160px"><canvas id="c-patr-mini"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Rentabilidad vs Benchmark</h3>
+          <p class="card-sub">Últimos 3 años (%)</p>
+          <div style="position:relative;height:160px"><canvas id="c-rent-mini"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PATRIMONIO -->
+  <div id="tab-patrimonio" class="tab-content">
+    <div class="card">
+      <h3>Evolución del Patrimonio Neto</h3>
+      <p class="card-sub">2021–2025 en millones de pesos dominicanos</p>
+      <div style="position:relative;height:320px"><canvas id="c-patr-full"></canvas></div>
+      <div class="year-cards">
+        <div class="year-card"><span class="yc-year">2021</span><span class="yc-val">RD$2.59B</span></div>
+        <div class="year-card"><span class="yc-year">2022</span><span class="yc-val">RD$3.70B</span><span class="yc-pct" style="color:#0D9E8A">+42.8%</span></div>
+        <div class="year-card"><span class="yc-year">2023</span><span class="yc-val">RD$4.28B</span><span class="yc-pct" style="color:#0D9E8A">+15.6%</span></div>
+        <div class="year-card"><span class="yc-year">2024</span><span class="yc-val">RD$4.68B</span><span class="yc-pct" style="color:#0D9E8A">+9.3%</span></div>
+        <div class="year-card current"><span class="yc-year">2025</span><span class="yc-val">RD$4.98B</span><span class="yc-pct" style="color:#0D9E8A">+6.4%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RENTABILIDAD -->
+  <div id="tab-rentab" class="tab-content">
+    <div class="card">
+      <h3>Rentabilidad Anualizada vs. Benchmark</h3>
+      <p class="card-sub">Análisis comparativo 2023–2025 (%)</p>
+      <div style="position:relative;height:300px"><canvas id="c-rent-full"></canvas></div>
+      <div class="rent-cards">
+        <div class="rent-card" style="border-color:#0D9E8A">
+          <span class="rc-year">2023</span><span class="rc-val">13.03%</span>
+          <span class="rc-note" style="color:#0D9E8A">+3.03pp vs benchmark</span>
+        </div>
+        <div class="rent-card" style="border-color:#0D9E8A">
+          <span class="rc-year">2024</span><span class="rc-val">12.72%</span>
+          <span class="rc-note" style="color:#0D9E8A">+2.72pp vs benchmark</span>
+        </div>
+        <div class="rent-card" style="border-color:#0D9E8A">
+          <span class="rc-year">2025</span><span class="rc-val">10.09%</span>
+          <span class="rc-note" style="color:#0D9E8A">+0.09pp vs benchmark</span>
+        </div>
+      </div>
+      <div class="info-box">
+        <strong style="color:#0D9E8A">✓ Superó el benchmark en los 3 años.</strong>
+        El Fondo ha mantenido rentabilidad consistentemente superior al 10.00%,
+        acumulando desde el inicio una tasa del <strong>10.44%</strong>.
+      </div>
+    </div>
+  </div>
+
+  <!-- CUOTA -->
+  <div id="tab-cuota" class="tab-content">
+    <div class="card">
+      <h3>Evolución del Valor de Cuota</h3>
+      <p class="card-sub">2021–2025 · Valor nominal inicial RD$1,000</p>
+      <div style="position:relative;height:300px"><canvas id="c-cuota"></canvas></div>
+      <div class="grid grid-3" style="margin-top:16px;gap:12px">
+        <div class="kpi" style="background:rgba(138,155,181,0.08);border-color:#8A9BB5">
+          <span class="kpi-label">Valor inicial (2019)</span>
+          <span class="kpi-value">RD$1,000</span>
+        </div>
+        <div class="kpi" style="background:rgba(13,158,138,0.08);border-color:#0D9E8A">
+          <span class="kpi-label">Valor al cierre 2025</span>
+          <span class="kpi-value">RD$1,585</span>
+          <span class="kpi-sub">+58.5% desde inicio</span>
+        </div>
+        <div class="kpi" style="background:rgba(0,51,102,0.08);border-color:#003366">
+          <span class="kpi-label">Variación 2025</span>
+          <span class="kpi-value">+6.44%</span>
+          <span class="kpi-sub">RD$1,489 → RD$1,585</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARTERA -->
+  <div id="tab-cartera" class="tab-content">
+    <div class="grid grid-2">
+      <div class="card">
+        <h3>Por Tipo de Activo</h3>
+        <p class="card-sub">Distribución al 31-dic-2025</p>
+        <div style="position:relative;height:260px"><canvas id="c-pie-cartera"></canvas></div>
+        <div style="margin-top:16px">
+          <div class="progress-row">
+            <div style="width:12px;height:12px;border-radius:3px;background:#003366;flex-shrink:0"></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:95.29%;background:#003366"></div></div>
+            <span style="font-size:12px;font-weight:700;width:50px">95.29%</span>
+            <span style="font-size:11px;color:#8A9BB5">Bienes Inmuebles</span>
+          </div>
+          <div class="progress-row">
+            <div style="width:12px;height:12px;border-radius:3px;background:#0D9E8A;flex-shrink:0"></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:4.71%;background:#0D9E8A"></div></div>
+            <span style="font-size:12px;font-weight:700;width:50px">4.71%</span>
+            <span style="font-size:11px;color:#8A9BB5">Cert. Depósito</span>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Composición de Activos por Valor</h3>
+        <p class="card-sub">RD$ millones · Al 31-dic-2025</p>
+        <div style="position:relative;height:300px"><canvas id="c-bar-cartera"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVOS -->
+  <div id="tab-activos" class="tab-content">
+    <div class="card">
+      <h3>Mapa de Activos del Portafolio</h3>
+      <p class="card-sub">Valor invertido por propiedad · RD$ millones</p>
+      <div style="position:relative;height:360px"><canvas id="c-activos"></canvas></div>
+    </div>
+    <div class="asset-cards" id="asset-cards"></div>
+  </div>
+
+  <!-- RESULTADOS -->
+  <div id="tab-resultados" class="tab-content">
+    <div class="grid">
+      <div class="card">
+        <h3>Desglose de Ingresos Operacionales</h3>
+        <p class="card-sub">Período 2025 · RD$ millones</p>
+        <div style="position:relative;height:280px"><canvas id="c-pie-res"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Resumen de Estado de Resultados</h3>
+        <p class="card-sub">Ingresos, gastos y utilidad · RD$ millones</p>
+        <div style="position:relative;height:220px"><canvas id="c-bar-res"></canvas></div>
+        <div class="grid grid-3" style="margin-top:16px;gap:12px">
+          <div class="kpi" style="background:rgba(0,51,102,0.08);border-color:#003366">
+            <span class="kpi-label">Total ingresos</span>
+            <span class="kpi-value">RD$481.9MM</span>
+            <span class="kpi-sub">-2.93% vs. 2024</span>
+          </div>
+          <div class="kpi" style="background:rgba(192,57,43,0.08);border-color:#C0392B">
+            <span class="kpi-label">Gastos operativos</span>
+            <span class="kpi-value">RD$178.5MM</span>
+          </div>
+          <div class="kpi" style="background:rgba(13,158,138,0.08);border-color:#0D9E8A">
+            <span class="kpi-label">Utilidad neta</span>
+            <span class="kpi-value">RD$472.0MM</span>
+            <span class="kpi-sub">Margen ~78%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>Pioneer SAF · Memoria Anual 2025 · SIVFIC-044</span>
+  <span>Calificación: <strong>BBB+fa</strong> · Feller Rate</span>
+  <span>Información a uso exclusivo de inversionistas profesionales</span>
+</footer>
+
+<script>
+// NAV TABS
+document.querySelectorAll('.nav button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// GAUGES
+const gaugeData = [
+  {val:10.09,label:'Rentabilidad',color:'#0D9E8A'},
+  {val:10.00,label:'Benchmark',color:'#C4943A'},
+  {val:9.48,label:'ROE',color:'#003366'},
+  {val:9.33,label:'ROA',color:'#2E7BC4'},
+  {val:6.44,label:'Var. Cuota',color:'#1A4A8A'},
+  {val:4.71,label:'% Financiero',color:'#8A9BB5'},
+];
+const gc = document.getElementById('gauges-container');
+gaugeData.forEach(g => {
+  const pct = (g.val / 15) * 360;
+  gc.innerHTML += `<div class="gauge">
+    <div style="width:64px;height:64px;border-radius:50%;background:conic-gradient(${g.color} ${pct}deg,#D6E4F4 0);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px white,0 0 0 5px ${g.color}55">
+      <div style="width:48px;height:48px;border-radius:50%;background:white;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#0A1628">${g.val.toFixed(1)}%</div>
+    </div>
+    <span class="gauge-label">${g.label}</span>
+  </div>`;
+});
+
+// CHART DEFAULTS
+Chart.defaults.font.family = "Georgia, serif";
+Chart.defaults.color = '#8A9BB5';
+
+const años = ['2021','2022','2023','2024','2025'];
+const patrimonio = [2590.6,3700.6,4276.3,4676.1,4978.0];
+const cuotaVals = [1000,1166,1323.5,1489.2,1585.0];
+const rentAnos = ['2023','2024','2025'];
+const rentFondo = [13.03,12.72,10.09];
+const activos = [
+  {nombre:'Downtown Mall PC',monto:1978.7,pct:42.1},
+  {nombre:'Edificio Equinox',monto:727.7,pct:15.5},
+  {nombre:'Zona Franca SI',monto:325.6,pct:6.9},
+  {nombre:'Plaza Nautilus',monto:318.8,pct:6.8},
+  {nombre:'Scotia Piantini',monto:730.1,pct:15.5},
+  {nombre:'Scotia Pto. Plata',monto:207.7,pct:4.4},
+  {nombre:'Scotia Rómulo',monto:120.7,pct:2.6},
+  {nombre:'Torre OV',monto:78.6,pct:1.7},
+  {nombre:'Scotia Venezuela',monto:76.4,pct:1.6},
+  {nombre:'Scotia Máx. Gómez',monto:139.1,pct:3.0},
+];
+const cols = ['#0A1628','#003366','#1A4A8A','#2E7BC4','#0D9E8A','#8A9BB5','#5B7FA6','#3D6B9B','#2A5585','#1C3E6B'];
+
+// PATRIMONIO MINI
+new Chart(document.getElementById('c-patr-mini'),{type:'line',data:{labels:años,datasets:[{label:'Patrimonio',data:patrimonio,borderColor:'#003366',borderWidth:2.5,fill:true,backgroundColor:'rgba(0,51,102,0.12)',pointBackgroundColor:'#003366',pointRadius:3,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#E8EFF7'},ticks:{font:{size:10}}},y:{grid:{color:'#E8EFF7'},ticks:{font:{size:10},callback:v=>`${(v/1000).toFixed(1)}B`},min:2000,max:5500}}}});
+
+// RENTABILIDAD MINI
+new Chart(document.getElementById('c-rent-mini'),{type:'bar',data:{labels:rentAnos,datasets:[{label:'Fondo',data:rentFondo,backgroundColor:'#003366',borderRadius:4,maxBarThickness:36},{label:'Benchmark',data:[10,10,10],backgroundColor:'#C4943A',borderRadius:4,maxBarThickness:36}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:12}}},scales:{x:{grid:{display:false},ticks:{font:{size:10}}},y:{grid:{color:'#E8EFF7'},ticks:{font:{size:10},callback:v=>`${v}%`},min:8,max:15}}}});
+
+// PATRIMONIO FULL
+new Chart(document.getElementById('c-patr-full'),{type:'bar',data:{labels:años,datasets:[{type:'line',label:'Patrimonio (RD$MM)',data:patrimonio,yAxisID:'y1',borderColor:'#003366',borderWidth:3,fill:true,backgroundColor:'rgba(0,51,102,0.1)',pointBackgroundColor:'#003366',pointRadius:5,tension:0.4},{type:'bar',label:'Aportantes',data:[6,79,80,71,69],yAxisID:'y2',backgroundColor:'rgba(13,158,138,0.6)',borderRadius:4,maxBarThickness:40}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11}}}},scales:{y1:{position:'left',grid:{color:'#E8EFF7'},ticks:{font:{size:11},callback:v=>`RD$${(v/1000).toFixed(1)}B`},min:2000,max:5500},y2:{position:'right',grid:{display:false},ticks:{font:{size:11}},min:0,max:100},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+
+// RENTABILIDAD FULL
+new Chart(document.getElementById('c-rent-full'),{type:'bar',data:{labels:rentAnos,datasets:[{label:'Rentabilidad Fondo',data:rentFondo,backgroundColor:'#003366',borderRadius:6,maxBarThickness:70},{type:'line',label:'Benchmark',data:[10,10,10],borderColor:'#C4943A',borderWidth:2.5,pointBackgroundColor:'#C4943A',pointRadius:6,fill:false,tension:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11}}}},scales:{x:{grid:{display:false},ticks:{font:{size:12}}},y:{grid:{color:'#E8EFF7'},ticks:{font:{size:11},callback:v=>`${v}%`},min:8,max:15}}}});
+
+// CUOTA
+new Chart(document.getElementById('c-cuota'),{type:'line',data:{labels:años,datasets:[{label:'Valor Cuota (RD$)',data:cuotaVals,borderColor:'#0D9E8A',borderWidth:3,fill:true,backgroundColor:'rgba(13,158,138,0.1)',pointBackgroundColor:'#0D9E8A',pointRadius:6,tension:0.4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{font:{size:11}}},y:{grid:{color:'#E8EFF7'},ticks:{font:{size:11},callback:v=>`RD$${v.toLocaleString()}`},min:900,max:1700}}}});
+
+// PIE CARTERA
+new Chart(document.getElementById('c-pie-cartera'),{type:'doughnut',data:{labels:['Bienes Inmuebles','Cert. Depósito'],datasets:[{data:[95.29,4.71],backgroundColor:['#003366','#0D9E8A'],borderWidth:3,borderColor:'white'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:12},padding:16}}}}});
+
+// BAR CARTERA
+new Chart(document.getElementById('c-bar-cartera'),{type:'bar',data:{labels:activos.slice(0,6).map(a=>a.nombre),datasets:[{label:'Monto (RD$MM)',data:activos.slice(0,6).map(a=>a.monto),backgroundColor:['#003366','#1A4A8A','#2E7BC4','#0D9E8A','#C4943A','#8A9BB5'],borderRadius:4,maxBarThickness:24}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#E8EFF7'},ticks:{font:{size:10},callback:v=>`${v}MM`}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+// ACTIVOS FULL
+new Chart(document.getElementById('c-activos'),{type:'bar',data:{labels:activos.map(a=>a.nombre),datasets:[{label:'Monto (RD$MM)',data:activos.map(a=>a.monto),backgroundColor:cols,borderRadius:4,maxBarThickness:28}]},options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#E8EFF7'},ticks:{font:{size:10},callback:v=>`$${v}MM`}},y:{grid:{display:false},ticks:{font:{size:10}}}}}});
+
+// ASSET CARDS
+const ac = document.getElementById('asset-cards');
+activos.forEach((a,i) => {
+  ac.innerHTML += `<div class="asset-card" style="border-top-color:${cols[i]}">
+    <div class="ac-name">${a.nombre}</div>
+    <div class="ac-val">RD$${a.monto}MM</div>
+    <div class="ac-bar"><div class="ac-bar-fill" style="width:${a.pct}%;background:${cols[i]}"></div></div>
+    <div class="ac-pct">${a.pct}% del portafolio</div>
+  </div>`;
+});
+
+// PIE RESULTADOS
+new Chart(document.getElementById('c-pie-res'),{type:'doughnut',data:{labels:['Arrendamientos','Valor Razonable','Rdtos. Financieros'],datasets:[{data:[359.3,105.1,14.6],backgroundColor:['#003366','#2E7BC4','#0D9E8A'],borderWidth:3,borderColor:'white'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:12},padding:16}},tooltip:{callbacks:{label:ctx=>`RD$${ctx.parsed}MM`}}}}});
+
+// BAR RESULTADOS
+new Chart(document.getElementById('c-bar-res'),{type:'bar',data:{labels:['Ing. Arrend.','Val. Razonable','Rdtos. Fin.','Gan. T. Cambio','Gastos','Utilidad Neta'],datasets:[{label:'RD$MM',data:[359.3,105.1,14.6,154.1,-178.5,472.0],backgroundColor:['#003366','#2E7BC4','#0D9E8A','#C4943A','#C0392B','#0A1628'],borderRadius:5,maxBarThickness:55}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`RD$${ctx.parsed.y}MM`}}},scales:{x:{grid:{display:false},ticks:{font:{size:9}}},y:{grid:{color:'#E8EFF7'},ticks:{font:{size:10},callback:v=>`${v}MM`}}}}});
+</script>
+</body>
+</html>
